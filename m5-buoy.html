@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>M5 Buoy Wave Data</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#0b1e2d;
+  color:white;
+  padding:10px;
+}
+.container{
+  max-width:600px;
+}
+.values{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  margin-bottom:12px;
+}
+.card{
+  background:#132c40;
+  padding:8px;
+  border-radius:6px;
+}
+canvas{
+  background:white;
+  border-radius:6px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h3>M5 Wave Buoy</h3>
+
+<div class="values">
+<div class="card">Sig Wave Height: <span id="Hs"></span> m</div>
+<div class="card">Sig Wave Period: <span id="Tp"></span> s</div>
+<div class="card">Max Wave Height: <span id="Hmax"></span> m</div>
+<div class="card">Max Wave Period: <span id="Tmax"></span> s</div>
+<div class="card">Direction: <span id="Dir"></span>°</div>
+</div>
+
+<canvas id="waveChart"></canvas>
+
+</div>
+
+<script>
+
+const url =
+"https://erddap.marine.ie/erddap/tabledap/IWBNetwork.json?" +
+"time,wave_height,wave_period,station_id&station_id='M5'&time>=now-1day";
+
+fetch(url)
+.then(r=>r.json())
+.then(data=>{
+
+let times=[]
+let heights=[]
+let periods=[]
+
+data.table.rows.forEach(r=>{
+   times.push(r[0].substring(11,16))
+   heights.push(r[1])
+   periods.push(r[2])
+})
+
+let last=data.table.rows[data.table.rows.length-1]
+
+document.getElementById("Hs").innerText=last[1]
+document.getElementById("Tp").innerText=last[2]
+
+new Chart(document.getElementById("waveChart"),{
+type:"line",
+data:{
+labels:times,
+datasets:[
+{
+label:"Wave Height (m)",
+data:heights,
+borderWidth:2,
+tension:0.2
+},
+{
+label:"Wave Period (s)",
+data:periods,
+borderWidth:2,
+tension:0.2
+}
+]
+},
+options:{
+responsive:true,
+plugins:{
+legend:{position:'top'}
+}
+}
+})
+
+})
+
+</script>
+</body>
+</html>
